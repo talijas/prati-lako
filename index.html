@@ -254,7 +254,7 @@ let ocrCb=null;
 function ocrWorker(){return ocrP||(ocrP=(async()=>{
   if(!window.Tesseract)await loadScript('vendor/ocr/tesseract.min.js');
   const abs=p=>new URL(p,location.href).href;
-  return Tesseract.createWorker(['hrv','eng'],1,{workerPath:abs('vendor/ocr/worker.min.js'),corePath:abs('vendor/ocr/core'),langPath:abs('vendor/ocr/lang'),gzip:true,workerBlobURL:false,
+  return Tesseract.createWorker(['hrv','eng'],1,{workerPath:abs('vendor/ocr/worker.min.js'),corePath:abs('vendor/ocr/core'),langPath:abs('vendor/ocr/lang'),gzip:!window.Capacitor,/* u APK-u Android raspakira .gz */workerBlobURL:false,
    logger:m=>ocrCb&&ocrCb(m)});
  })().catch(e=>{ocrP=null;throw e}))}
 async function ocrImage(file,onProg){
@@ -518,7 +518,7 @@ function netBar(){const off=!navigator.onLine,pn=pendN();$('#net').classList.tog
 addEventListener('online',()=>{netBar();syncPending()});
 addEventListener('offline',netBar);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPending()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:'&&!window.Capacitor)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 $('#date').textContent=new Date().toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'long'});
 home();netBar();syncPending();
