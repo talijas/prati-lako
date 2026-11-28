@@ -10,6 +10,14 @@ Jednostavna aplikacija za praćenje prehrane, kalorija i posta (HTML, radi u pre
 
 Podaci se čuvaju lokalno u pregledniku (localStorage).
 
+## Rad bez interneta
+
+- Aplikacija se instalira na početni zaslon i radi offline (service worker `sw.js`).
+- **Slikaj tablicu**: tekst nutritivnih vrijednosti čita se na samom uređaju (Tesseract OCR, hrvatski + engleski, `vendor/ocr`).
+- **Barkod bez interneta**: barkod se spremi uz artikl, a kad se uređaj spoji na internet, artikl se automatski poveže s bazom Open Food Facts (naziv, proizvođač, slika, sastojci i vrijednosti koje nedostaju). Vrijednosti očitane s etikete se ne prepisuju.
+
+Biblioteke trećih strana: tesseract.js (Apache-2.0), @zxing/library (Apache-2.0).
+
 ## Pokretanje
 
 Otvori `index.html` u pregledniku ili:

@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#1d6a43">
 <title>Prati lako</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -120,6 +123,12 @@ details{margin-top:18px}summary{font-weight:900;cursor:pointer;min-height:44px;d
 #toast.on{opacity:1}
 :focus-visible{outline:3px solid var(--a);outline-offset:2px}
 .empty{color:var(--mut);text-align:center;padding:18px 0;font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:900;padding:1px 8px;border-radius:99px;background:var(--as);color:var(--a);vertical-align:1px}
+.net{display:none;max-width:720px;margin:8px auto 0;padding:0 16px}
+.net.on{display:block}
+.net div{background:var(--as);color:var(--ink);border-radius:14px;padding:8px 12px;font-size:14px;font-weight:800}
+.ocrp{height:8px;border-radius:99px;background:var(--gs);overflow:hidden;margin-top:8px}
+.ocrp b{display:block;height:100%;width:0;background:var(--a);transition:width .2s}
 </style>
 </head>
 <body>
@@ -127,6 +136,7 @@ details{margin-top:18px}summary{font-weight:900;cursor:pointer;min-height:44px;d
   <h1>Prati <span>lako</span></h1>
   <div class="date" id="date"></div>
 </header>
+<div class="net" id="net"><div></div></div>
 <main class="grid" id="grid"></main>
 <div class="bar" id="bar" role="button" tabindex="0" aria-label="Dnevni unos kalorija"></div>
 <div id="ov" hidden>
@@ -215,18 +225,20 @@ function twice(btn,fn){btn.addEventListener('click',()=>{if(btn.dataset.sure){fn
 function vCat(){
  open('Katalog artikala',`<div class="g2" style="gap:10px"><label class="btn acc" for="bcC" style="display:flex;align-items:center;justify-content:center;margin:0">Skeniraj barkod</label><button class="btn pri" id="addP">+ Novi artikl</button></div>
  <input id="bcC" type="file" accept="image/*" capture="environment" hidden>
+ ${pendN()?`<div class="card row" style="justify-content:space-between"><span class="ws">${pendN()} ${pendN()===1?'artikl čeka':'artikla čeka'} povezivanje s bazom</span><button class="btn sm acc" id="syn">Poveži sada</button></div>`:''}
  <label for="q">Traži</label><input id="q" type="search" placeholder="Naziv ili proizvođač" autocomplete="off"><div id="pl"></div>`,()=>{
   $('#addP').onclick=()=>vProd();
+  if($('#syn'))$('#syn').onclick=async()=>{if(!navigator.onLine){toast('Nema interneta – pokušat ću automatski kasnije');return}$('#syn').textContent='Povezujem…';const n=await syncPending(true);if($('#syn'))vCat();if(!n)toast('Nijedan artikl nije pronađen u bazi')};
   $('#bcC').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const c=await scanFile(fl);if(!c)return;const l=byCode(c);if(l){toast('Već je u katalogu');vProd(l)}else vProd(null,{code:c})};
   const draw=()=>{const q=$('#q').value.trim().toLowerCase();const L=S.prod.filter(p=>(p.name+' '+p.maker).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'hr'));
-   $('#pl').innerHTML=L.length?L.map(p=>`<div class="item">${thumb(p)}<div class="tx"><div class="n">${esc(p.name)}</div><div class="m">${esc(p.maker||'—')} · <span class="num">${Math.round(p.kcal)} kcal/100 g</span></div></div><button class="btn sm" data-ed="${esc(p.id)}">Uredi</button><button class="btn sm pri" data-ml="${esc(p.id)}">Unesi</button></div>`).join(''):'<p class="empty">Nema artikala za taj pojam.</p>'};
+   $('#pl').innerHTML=L.length?L.map(p=>`<div class="item">${thumb(p)}<div class="tx"><div class="n">${esc(p.name)}${p.pending?' <span class="tag">čeka povezivanje</span>':''}</div><div class="m">${esc(p.maker||'—')} · <span class="num">${Math.round(p.kcal)} kcal/100 g</span></div></div><button class="btn sm" data-ed="${esc(p.id)}">Uredi</button><button class="btn sm pri" data-ml="${esc(p.id)}">Unesi</button></div>`).join(''):'<p class="empty">Nema artikala za taj pojam.</p>'};
   $('#q').oninput=draw;draw();
   $('#pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed)vProd(P(b.dataset.ed));if(b.dataset.ml)vMeal(b.dataset.ml)};
  })}
 const FIELDS=[['kcal','Energija (kcal)'],['p','Bjelančevine (g)'],['c','Ugljikohidrati (g)'],['s','od toga šećeri (g)'],['f','Masti (g)'],['sf','od toga zasićene (g)'],['fib','Vlakna (g)'],['salt','Sol (g)']];
 /* --- barkod: čitanje sa slike + Open Food Facts --- */
 let zxP=null;
-function loadZX(){return zxP||(zxP=new Promise((res,rej)=>{if(window.ZXing)return res(window.ZXing);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=()=>window.ZXing?res(window.ZXing):rej(new Error('lib'));s.onerror=()=>{zxP=null;rej(new Error('lib'))};document.head.appendChild(s)}))}
+function loadZX(){return zxP||(zxP=new Promise((res,rej)=>{if(window.ZXing)return res(window.ZXing);const s=document.createElement('script');s.src='vendor/zxing/zxing.min.js';s.onload=()=>window.ZXing?res(window.ZXing):rej(new Error('lib'));s.onerror=()=>{zxP=null;rej(new Error('lib'))};document.head.appendChild(s)}))}
 const imgEl=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 async function readBarcode(file){
  const url=await shrink(file,1400,.92);
@@ -234,7 +246,23 @@ async function readBarcode(file){
  const Z=await loadZX(),h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);
  const r=await new Z.BrowserMultiFormatReader(h).decodeFromImageUrl(url);return r.getText();
 }
-async function scanFile(file){try{const c=await readBarcode(file);toast('Barkod: '+c);return c}catch(e){toast(e&&e.message==='lib'?'Čitač barkoda se nije učitao – provjeri internet ili upiši broj':'Barkod nije pročitan – slikaj bliže i oštrije ili upiši broj');return null}}
+async function scanFile(file){try{const c=await readBarcode(file);toast('Barkod: '+c);return c}catch(e){toast(e&&e.message==='lib'?'Čitač barkoda se nije učitao – otvori aplikaciju jednom uz internet ili upiši broj':'Barkod nije pročitan – slikaj bliže i oštrije ili upiši broj');return null}}
+/* --- OCR etikete: radi na uređaju, bez interneta (Tesseract) --- */
+let ocrP=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)})}
+let ocrCb=null;
+function ocrWorker(){return ocrP||(ocrP=(async()=>{
+  if(!window.Tesseract)await loadScript('vendor/ocr/tesseract.min.js');
+  const abs=p=>new URL(p,location.href).href;
+  return Tesseract.createWorker(['hrv','eng'],1,{workerPath:abs('vendor/ocr/worker.min.js'),corePath:abs('vendor/ocr/core'),langPath:abs('vendor/ocr/lang'),gzip:true,workerBlobURL:false,
+   logger:m=>ocrCb&&ocrCb(m)});
+ })().catch(e=>{ocrP=null;throw e}))}
+async function ocrImage(file,onProg){
+ const url=await shrink(file,1800,.92);
+ ocrCb=m=>{if(!onProg)return;const st={'loading tesseract core':'Učitavam čitač…','initializing tesseract':'Pripremam…','loading language traineddata':'Učitavam jezik…','initializing api':'Pripremam…','recognizing text':'Čitam tekst…'}[m.status]||'Radim…';onProg(st,m.status==='recognizing text'?m.progress:null)};
+ const w=await ocrWorker();
+ const r=await w.recognize(url);ocrCb=null;return r.data.text||'';
+}
 async function offLookup(code){
  const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_hr,brands,nutriments,ingredients_text,ingredients_text_hr,image_front_small_url');
  const j=await r.json();if(j.status!==1||!j.product)return null;
@@ -246,11 +274,13 @@ async function offLookup(code){
 const byCode=c=>S.prod.find(p=>p.code&&p.code===c);
 function shrink(file,m=420,q=.72){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=u})}
 function parseLabel(raw){
- const t=raw.toLowerCase().replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,' ');
+ const t=raw.toLowerCase().replace(/kca[l1i|]/g,'kcal').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,' ');
  const g=re=>{const m=t.match(re);return m?parseFloat(m[1]):null};
  const N='(\\d+(?:\\.\\d+)?)';
  const o={};
- let k=g(new RegExp(N+'\\s*kcal'));if(k==null)k=g(new RegExp('kcal\\D{0,6}'+N));
+ // tablica "Energija kJ/kcal 1550/370"
+ let k=null;const kk=t.match(/kj\s*\/\s*kcal\D{0,12}(\d+(?:\.\d+)?)\s*(?:kj)?\s*\/\s*(\d+(?:\.\d+)?)/);if(kk)k=parseFloat(kk[2]);
+ if(k==null)k=g(new RegExp(N+'\\s*kcal'));if(k==null)k=g(new RegExp('kcal\\D{0,6}'+N));
  if(k==null){const kj=g(new RegExp(N+'\\s*kj'));if(kj!=null)k=Math.round(kj/4.184)}
  o.kcal=k;
  o.f=g(new RegExp('(?:\\bmasti?\\b|\\bfat\\b)[^\\d]{0,25}?'+N));
@@ -271,43 +301,62 @@ function vProd(p,pre,after){
  <div class="photo"><span id="ph">${img?`<img class="th" src="${esc(img)}" alt="">`:'<span class="th">bez slike</span>'}</span>
   <div style="flex:1"><label class="btn pri" for="cam" style="display:inline-flex;align-items:center;margin:0">Slikaj proizvod</label>
   <input id="cam" type="file" accept="image/*" capture="environment" hidden><p class="hint" style="margin-top:6px">Otvara kameru na mobitelu.</p></div></div>
- <label for="pn">Naziv proizvoda *</label><input id="pn" value="${esc(p.name)}" placeholder="npr. Zobeni keksi">
+ <label for="pn">Naziv proizvoda</label><input id="pn" value="${esc(p.name)}" placeholder="npr. Zobeni keksi">
  <label for="pm">Proizvođač</label><input id="pm" value="${esc(p.maker)}" placeholder="npr. Kraš">
  <div class="card"><b>Barkod</b>
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="pc" inputmode="numeric" value="${esc(p.code)}" placeholder="npr. 3850102123456" style="flex:1"><label class="btn" for="bcP" style="display:inline-flex;align-items:center;margin:0;flex:none">Slikaj</label></div>
   <input id="bcP" type="file" accept="image/*" capture="environment" hidden>
   <button class="btn acc full" id="off" style="margin-top:8px">Traži u bazi proizvoda</button>
-  <p class="hint" id="bst">Slikaj barkod izbliza. Podatke traži u besplatnoj bazi <a href="https://world.openfoodfacts.org" style="color:var(--g)">Open Food Facts</a>.</p></div>
- <div class="card"><b>Skeniraj sastav s etikete</b>
-  <p class="hint">Na iPhoneu slikaj tablicu nutritivnih vrijednosti, u Fotografijama drži prst na tekstu, odaberi sve i Kopiraj. Zalijepi ovdje i klikni Prepoznaj.</p>
+  <p class="hint" id="bst">${p.pending?'<span class="tag">čeka povezivanje</span> Kad budeš online, naziv, proizvođač i slika dopunit će se iz baze.':'Slikaj barkod izbliza. Podatke traži u besplatnoj bazi <a href="https://world.openfoodfacts.org" style="color:var(--g)">Open Food Facts</a>. Bez interneta se barkod sprema i artikl se poveže kasnije.'}</p></div>
+ <div class="card"><b>Skeniraj tablicu vrijednosti</b>
+  <p class="hint">Slikaj tablicu nutritivnih vrijednosti izbliza i ravno. Tekst se čita na mobitelu – radi i bez interneta.</p>
+  <label class="btn acc full" for="ocrC" style="display:flex;align-items:center;justify-content:center">Slikaj tablicu</label>
+  <input id="ocrC" type="file" accept="image/*" capture="environment" hidden>
+  <div id="ocrS" hidden><p class="hint" id="ocrT">Pripremam…</p><div class="ocrp"><b id="ocrB"></b></div></div>
+  <details style="margin-top:10px"><summary>Pročitani tekst (možeš ispraviti ili zalijepiti svoj)</summary>
   <textarea id="lbl" placeholder="Energija 1550 kJ / 370 kcal&#10;Masti 12 g, od kojih zasićene 3,2 g&#10;Ugljikohidrati 60 g, od kojih šećeri 18 g&#10;Bjelančevine 7 g&#10;Sol 0,4 g"></textarea>
-  <button class="btn acc full" id="parse" style="margin-top:8px">Prepoznaj vrijednosti</button></div>
+  <button class="btn full" id="parse" style="margin-top:8px">Prepoznaj vrijednosti iz teksta</button></details></div>
  <div class="sec">Na 100 g proizvoda</div>
  <div class="g2">${FIELDS.map(([k,l])=>`<div><label for="f_${k}">${l}${k==='kcal'?' *':''}</label><input id="f_${k}" inputmode="decimal" value="${p[k]===''?'':esc(nf(p[k]))}"></div>`).join('')}</div>
  <label for="ing">Sastojci</label><textarea id="ing" placeholder="Popis sastojaka s pakiranja">${esc(p.ing)}</textarea>
  <button class="btn pri full" id="sv">${ed?'Spremi promjene':'Dodaj u katalog'}</button>
  ${ed?'<button class="btn dang full" id="del">Obriši artikl</button>':''}`,()=>{
   $('#cam').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{img=await shrink(fl);$('#ph').innerHTML=`<img class="th" src="${img}" alt="">`}catch(_){toast('Slika se ne može učitati')}};
+  let looked=false;
   const look=async()=>{const c=$('#pc').value.replace(/\D/g,'');if(c.length<8){toast('Upiši ili slikaj barkod');return}
    const l=byCode(c);if(l&&l.id!==p.id){$('#bst').textContent='Ovaj barkod već imaš u katalogu: '+l.name;return}
-   const st=$('#bst');st.textContent='Tražim…';
-   try{const o=await offLookup(c);if(!st.isConnected)return;
+   const st=$('#bst');
+   if(!navigator.onLine){st.innerHTML='<span class="tag">bez interneta</span> Barkod je zapamćen. Slikaj tablicu vrijednosti i spremi – artikl ću povezati s bazom čim budeš online.';return}
+   st.textContent='Tražim…';
+   try{const o=await offLookup(c);if(!st.isConnected)return;looked=true;
     if(!o){st.textContent='Proizvod nije u bazi. Upiši podatke ručno – ostat će u tvom katalogu.';return}
     if(o.name)$('#pn').value=o.name;if(o.maker)$('#pm').value=o.maker;
     let n=0;FIELDS.forEach(([k])=>{if(o[k]!=null){$('#f_'+k).value=nf(o[k]);n++}});
     if(o.ing&&!$('#ing').value)$('#ing').value=o.ing;
     if(o.img&&!img){img=o.img;$('#ph').innerHTML=`<img class="th" src="${img}" alt="">`}
     st.textContent=n?`Pronađeno: ${o.name||'proizvod'} – ${n} vrijednosti. Provjeri ih s etiketom pa spremi.`:'Proizvod je pronađen, ali bez nutritivnih vrijednosti. Upiši ih ili zalijepi s etikete.';
-   }catch(e){if(st.isConnected)st.textContent='Baza nije dostupna. Radi u verziji dodanoj na početni zaslon (s vlastitog linka) uz internet – ovdje upiši ručno.'}};
+   }catch(e){if(st.isConnected)st.innerHTML='<span class="tag">baza nedostupna</span> Barkod je zapamćen. Spremi artikl – povezat ću ga s bazom kasnije, kad veza proradi.'}};
   $('#off').onclick=look;
   $('#bcP').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const c=await scanFile(fl);if(c){$('#pc').value=c;look()}};
   if(pre&&pre.code)look();
-  $('#parse').onclick=()=>{const o=parseLabel($('#lbl').value);let n=0;FIELDS.forEach(([k])=>{if(o[k]!=null){$('#f_'+k).value=nf(o[k]);n++}});if(o.ing&&!$('#ing').value)$('#ing').value=o.ing;toast(n?`Prepoznato ${n} vrijednosti – provjeri ih`:'Ništa nije prepoznato, upiši ručno')};
-  $('#sv').onclick=()=>{const name=$('#pn').value.trim(),kc=$('#f_kcal').value.trim();if(!name||!kc){toast('Upiši naziv i kcal');return}
-   const o={...p,name,maker:$('#pm').value.trim(),code:$('#pc').value.trim(),ing:$('#ing').value.trim(),img};FIELDS.forEach(([k])=>o[k]=num($('#f_'+k).value));
-   o.code=o.code.replace(/\D/g,'');
+  const fill=txt=>{const o=parseLabel(txt);let n=0;FIELDS.forEach(([k])=>{if(o[k]!=null){$('#f_'+k).value=nf(o[k]);n++}});if(o.ing&&!$('#ing').value)$('#ing').value=o.ing;return n};
+  $('#parse').onclick=()=>{const n=fill($('#lbl').value);toast(n?`Prepoznato ${n} vrijednosti – provjeri ih`:'Ništa nije prepoznato, upiši ručno')};
+  $('#ocrC').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
+   $('#ocrS').hidden=false;$('#ocrB').style.width='0';
+   try{const txt=await ocrImage(fl,(s,pr)=>{if(!$('#ocrT'))return;$('#ocrT').textContent=s;if(pr!=null)$('#ocrB').style.width=Math.round(pr*100)+'%'});
+    if(!$('#lbl'))return;$('#lbl').value=txt.trim();const n=fill(txt);$('#ocrS').hidden=true;
+    if(n){toast(`Prepoznato ${n} vrijednosti – provjeri ih s etiketom`)}else{$('#lbl').closest('details').open=true;toast('Vrijednosti nisu prepoznate – slikaj bliže ili ispravi tekst')}
+   }catch(err){$('#ocrS').hidden=true;toast('Čitač teksta se nije učitao – otvori aplikaciju jednom uz internet')}};
+  $('#sv').onclick=()=>{let name=$('#pn').value.trim();const kc=$('#f_kcal').value.trim(),code=$('#pc').value.replace(/\D/g,'');
+   if(!kc){toast('Upiši kcal (ili slikaj tablicu)');return}
+   let autoName=!!p.autoName&&name===p.name;
+   if(!name){if(!code){toast('Upiši naziv ili barkod');return}name='Artikl '+code;autoName=true}
+   const o={...p,name,autoName,maker:$('#pm').value.trim(),code,ing:$('#ing').value.trim(),img};FIELDS.forEach(([k])=>o[k]=num($('#f_'+k).value));
+   o.miss=FIELDS.map(([k])=>k).filter(k=>$('#f_'+k).value.trim()==='');
+   if(code&&!looked&&(code!==p.code||p.pending||!ed)){o.pending=true;o.tries=0}else if(looked)o.pending=false;
+   if(!code)o.pending=false;
    if(ed){S.prod[S.prod.findIndex(x=>x.id===p.id)]=o}else{o.id=Math.random().toString(36).slice(2,10);S.prod.push(o)}
-   save();toast(ed?'Spremljeno':'Dodano u katalog');after?after(o.id):vCat()};
+   save();toast(o.pending?'Spremljeno – povezat ću ga kad budeš online':ed?'Spremljeno':'Dodano u katalog');netBar();syncPending();after?after(o.id):vCat()};
   if(ed)twice($('#del'),()=>{S.prod=S.prod.filter(x=>x.id!==p.id);save();toast('Obrisano');vCat()});
  })}
 
@@ -440,8 +489,39 @@ function vGoal(){
   draw();
  })}
 
+/* ---------- povezivanje artikala s bazom kad je internet dostupan ---------- */
+function pendN(){return S.prod.filter(p=>p.pending&&p.code).length}
+let syncing=false;
+async function syncPending(force){
+ if(syncing||!navigator.onLine)return 0;const L=S.prod.filter(p=>p.pending&&p.code&&(force||(p.tries||0)<5));if(!L.length)return 0;
+ syncing=true;let n=0,found=[];
+ try{for(const p of L){let o;
+  try{o=await offLookup(p.code)}catch(e){break}// veza je pala – probaj kasnije
+  const cur=P(p.id);if(!cur)continue;
+  if(!o){cur.tries=(cur.tries||0)+1;if(cur.tries>=5)cur.pending=false;continue}
+  const old=cur.name;
+  if(o.name&&(cur.autoName||!cur.name)){cur.name=o.name;cur.autoName=false}
+  if(o.maker&&!cur.maker)cur.maker=o.maker;
+  if(o.img&&!cur.img)cur.img=o.img;
+  if(o.ing&&!cur.ing)cur.ing=o.ing;
+  const filled=(cur.miss||[]).filter(k=>o[k]!=null);filled.forEach(k=>cur[k]=o[k]);
+  if(filled.some(k=>'pcf'.includes(k)&&k.length===1))S.log.forEach(e=>{if(e.pid===cur.id){const x=e.g/100;['p','c','f'].forEach(k=>{if(filled.includes(k))e[k]=cur[k]*x})}});
+  cur.miss=(cur.miss||[]).filter(k=>o[k]==null);
+  cur.pending=false;cur.linked=Date.now();
+  if(cur.name!==old)S.log.forEach(e=>{if(e.pid===cur.id&&e.name===old)e.name=cur.name});
+  n++;found.push(cur.name)}
+ }finally{syncing=false;save()}
+ if(n){toast(n===1?`Povezano s bazom: ${found[0]}`:`Povezano ${n} artikala s bazom`);if($('#ov').hidden)home()}
+ netBar();return n}
+function netBar(){const off=!navigator.onLine,pn=pendN();$('#net').classList.toggle('on',off||pn>0);
+ $('#net div').textContent=off?`Bez interneta – sve radi, spremam na mobitel${pn?` · ${pn} čeka povezivanje`:''}`:`${pn} ${pn===1?'artikl čeka':'artikla čekaju'} povezivanje s bazom`}
+addEventListener('online',()=>{netBar();syncPending()});
+addEventListener('offline',netBar);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPending()});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 $('#date').textContent=new Date().toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'long'});
-home();
+home();netBar();syncPending();
 setInterval(()=>{const d=new Date();if(d.getSeconds()===0&&d.getMinutes()===0&&d.getHours()===0&&$('#ov').hidden)home()},1000);
 }
 </script>
