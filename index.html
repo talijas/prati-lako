@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prati lako">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1d6a43">
+<title>Prati lako</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prijateljski, jednostavan, kao dobar kuhinjski alat
+   IDEA: kartice-widgeti poput magneta na hladnjaku, traka dnevnog unosa kao etiketa na dnu
+   PICTURE: zeleni widget obroka, vremenska crta posta, mini stupci tjedna
+   COLOUR and TYPE: duboka zelena + mandarina naglasak na svijetloj podlozi; Nunito
+   LAYOUT: jedan stupac do 720px, mreža 2 widgeta, fiksna traka kcal pri dnu, prozori kao listovi odozdo */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6ee,#0f1510);--card:light-dark(#ffffff,#18211a);--ink:light-dark(#142017,#e8efe7);--mut:light-dark(#5b6a5e,#9caa9f);--line:light-dark(#dde4d6,#2a362c);--g:light-dark(#1d6a43,#3fae74);--gs:light-dark(#e2f0e6,#1b3223);--a:#f2672a;--as:light-dark(#ffe3d5,#43271a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(130px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+header{max-width:720px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px 4px}
+h1{font-size:36px;font-weight:900;line-height:1.05;margin:0;letter-spacing:-.5px}
+h1 span{color:var(--g)}
+.date{color:var(--mut);font-weight:700;text-transform:capitalize}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 16px;max-width:720px;margin:auto}
+.w{background:var(--card);border-radius:22px;padding:16px;border:1px solid var(--line);text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px;box-shadow:0 2px 0 var(--line)}
+.w:active{transform:scale(.985)}
+.w.wide{grid-column:1/-1;min-height:0}
+.w.hero{background:var(--g);color:#fff;border-color:transparent;box-shadow:0 2px 0 #0e3e26}
+.ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--gs);color:var(--g);flex:none}
+.hero .ic{background:rgba(255,255,255,.18);color:#fff}
+.ic.or{background:var(--as);color:var(--a)}
+.wt{font-weight:900;font-size:19px;line-height:1.15}
+.ws{color:var(--mut);font-size:14px;font-weight:700}.hero .ws{color:rgba(255,255,255,.85)}
+.big{font-size:30px;font-weight:900;line-height:1}
+.wh{display:flex;gap:10px;align-items:center}
+.thumbs{display:flex;gap:6px;margin-top:auto}
+.thumbs i,.thumbs img{width:34px;height:34px;border-radius:10px;background:var(--gs);object-fit:cover;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;color:var(--g)}
+.wk{display:flex;gap:6px;align-items:flex-end;height:58px;margin-top:4px}
+.wk div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.wk b{display:block;width:100%;max-width:28px;border-radius:7px 7px 3px 3px;background:var(--g);min-height:3px}
+.wk b.o{background:var(--a)}.wk b.z{background:var(--line)}
+.wk small{font-size:12px;color:var(--mut);font-weight:800}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));z-index:5;cursor:pointer}
+.bin{max-width:720px;margin:auto}
+.bt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px;flex-wrap:wrap}
+.bt b{font-size:20px;font-weight:900}
+.bt .r{color:var(--g);font-weight:900}.bt .r.o{color:var(--a)}
+.track{height:12px;border-radius:99px;background:var(--gs);overflow:hidden}
+.fill{height:100%;background:var(--g);border-radius:inherit;transition:width .5s}
+.fill.o{background:var(--a)}
+.fs{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:13px;font-weight:800;color:var(--mut)}
+.fs .tl{flex:1;height:8px}
+#ov{position:fixed;inset:0;background:rgba(8,14,9,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+#ov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:93dvh;border-radius:26px 26px 0 0;display:flex;flex-direction:column;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 6px}
+.sh-h h2{margin:0;font-size:24px;font-weight:900;line-height:1.1}
+.sh-b{overflow:auto;padding:4px 18px calc(28px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+@keyframes up{from{transform:translateY(60px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}.fill{transition:none}}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+.btn{font:inherit;font-weight:800;min-height:44px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--g);color:#fff;border-color:transparent}
+.btn.acc{background:var(--a);color:#fff;border-color:transparent}
+.btn.full{width:100%;margin-top:16px}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.dang{color:#c0392b}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:24px;cursor:pointer;flex:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-weight:800;min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .tx{flex:1}
+.item .n{font-weight:800;line-height:1.2}
+.item .m{font-size:13px;color:var(--mut);font-weight:700}
+.th{width:54px;height:54px;border-radius:14px;object-fit:cover;background:var(--gs);flex:none;display:grid;place-items:center;color:var(--g);font-weight:900;font-size:18px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.macro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.macro b{display:block;font-size:20px;font-weight:900}.macro span{font-size:12px;color:var(--mut);font-weight:800}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.sec{font-size:17px;font-weight:900;margin:22px 0 4px}
+.pick{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--card)}
+.pick button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;font:inherit;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;padding:8px 10px;cursor:pointer;min-height:48px}
+.pick button.on{background:var(--gs)}
+.pick .th{width:36px;height:36px;font-size:13px;border-radius:10px}
+.photo{display:flex;gap:12px;align-items:center}
+.photo .th{width:84px;height:84px;font-size:13px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.cal .h{font-size:12px;font-weight:900;color:var(--mut);text-align:center}
+.cd{aspect-ratio:1/1.05;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;color:inherit;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+.cd b{font-size:15px;font-weight:900}.cd small{font-size:11px;font-weight:800;color:var(--mut)}
+.cd.ok{background:var(--gs);border-color:transparent}.cd.ok small{color:var(--g)}
+.cd.ov{background:var(--as);border-color:transparent}.cd.ov small{color:var(--a)}
+.cd.td{outline:2px solid var(--g)}.cd.sel{outline:3px solid var(--a)}
+.cd.e{visibility:hidden}
+.tl{position:relative;height:20px;border-radius:99px;background:var(--gs);overflow:hidden}
+.tl .win{position:absolute;inset-block:0;left:0;background:var(--as)}
+.tl .prog{position:absolute;inset-block:0;left:0;background:var(--a);border-radius:0 99px 99px 0}
+.tl .mk{position:absolute;inset-block:0;width:3px;background:var(--ink);opacity:.55}
+.hero .tl{background:rgba(255,255,255,.2)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:800;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.clock{font-size:clamp(44px,13vw,64px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-align:center;margin:10px 0 4px}
+.ctr{text-align:center;color:var(--mut);font-weight:800}
+ul.tips{padding-left:20px;margin:6px 0}ul.tips li{margin:4px 0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.res b{display:block;font-size:22px;font-weight:900}.res span{font-size:12px;color:var(--mut);font-weight:800}
+details{margin-top:18px}summary{font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}
+#toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;z-index:20;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.empty{color:var(--mut);text-align:center;padding:18px 0;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>Prati <span>lako</span></h1>
+  <div class="date" id="date"></div>
+</header>
+<main class="grid" id="grid"></main>
+<div class="bar" id="bar" role="button" tabindex="0" aria-label="Dnevni unos kalorija"></div>
+<div id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="sh-h"><h2 id="sh-t"></h2><button class="x" id="shx" aria-label="Zatvori">×</button></div>
+    <div class="sh-b" id="sh-b"></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+{
+const K='pratilako.v1';
+const GEN='Opće (okvirno)';
+const seed=[
+ ['Pileća prsa, sirova',GEN,120,22.5,0,0,2.6,0.7,0,0.15],
+ ['Riža bijela, sirova',GEN,360,7,79,0.1,0.6,0.2,1.3,0],
+ ['Zobene pahuljice',GEN,372,13,60,1,7,1.3,10,0],
+ ['Jaje, cijelo',GEN,143,12.6,0.7,0.4,9.5,3.1,0,0.35],
+ ['Banana',GEN,89,1.1,22.8,12.2,0.3,0.1,2.6,0],
+ ['Grčki jogurt 2%',GEN,73,10,3.6,3.6,2,1.3,0,0.1],
+ ['Maslinovo ulje',GEN,884,0,0,0,100,14,0,0],
+ ['Kruh bijeli',GEN,265,9,49,5,3.2,0.7,2.7,1.2]
+];
+const mk=a=>({id:Math.random().toString(36).slice(2,10),name:a[0],maker:a[1],kcal:a[2],p:a[3],c:a[4],s:a[5],f:a[6],sf:a[7],fib:a[8],salt:a[9],ing:'',img:'',code:''});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const today=()=>dk(new Date());
+const r1=n=>Math.round((+n||0)*10)/10;
+const nf=n=>String(r1(n)).replace('.',',');
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+function load(){try{const r=JSON.parse(localStorage.getItem(K));if(r&&r.prod)return r}catch(e){}return {prod:seed.map(mk),log:[],prof:null,target:2000,fast:null,fastHist:[]}}
+let S=load();
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Spremanje nije uspjelo – možda je memorija puna')}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+const P=id=>S.prod.find(p=>p.id===id);
+function dayTot(d){return S.log.filter(e=>e.d===d).reduce((a,e)=>(a.k+=e.k,a.p+=e.p,a.c+=e.c,a.f+=e.f,a),{k:0,p:0,c:0,f:0})}
+const thumb=(p,cls='th')=>p&&p.img?`<img class="${cls}" src="${esc(p.img)}" alt="">`:`<span class="${cls}">${esc((p?.name||'?').slice(0,2).toUpperCase())}</span>`;
+const svg=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={cat:svg('<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 8v8M11 8v8M14 8v8M17 8v8"/>'),meal:svg('<circle cx="12" cy="12" r="8"/><path d="M12 8.5v7M8.5 12h7"/>'),cal:svg('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'),fast:svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.5 2.5h5"/>'),goal:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>')};
+const MEALS=['Doručak','Ručak','Večera','Užina'];
+const GOALS={lose:'Mršavljenje',recomp:'Rekompozicija',keep:'Održavanje',gain:'Mišićna masa'};
+const ACT=[[1.2,'Sjedilački (malo ili bez kretanja)'],[1.375,'Lagano aktivan (1–3 treninga tjedno)'],[1.55,'Umjereno aktivan (3–5 treninga)'],[1.725,'Vrlo aktivan (6–7 treninga)'],[1.9,'Izrazito aktivan (fizički posao + trening)']];
+
+/* ---------- početni zaslon ---------- */
+function fmt(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+function tl(f){const D=864e5,el=Date.now()-f.s,wp=Math.min(100,f.h*36e5/D*100),pp=Math.min(100,el/D*100);
+ return `<div class="tl"><div class="win" style="width:${wp}%"></div><div class="prog" data-pp style="width:${pp}%"></div><div class="mk" style="left:calc(${wp}% - 2px)"></div></div>`}
+function home(){
+ const t=dayTot(today()),tg=S.target;
+ const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{d,k:dayTot(dk(d)).k}});
+ const mx=Math.max(tg*1.15,...wk.map(x=>x.k),1);
+ const last=S.prod.slice(-4).reverse();
+ const f=S.fast;
+ $('#grid').innerHTML=`
+ <button class="w" data-v="cat"><span class="ic">${IC.cat}</span><span class="wt">Dodaj u katalog</span><span class="ws">${S.prod.length} artikala · slikaj i spremi</span><span class="thumbs">${last.map(p=>p.img?`<img src="${esc(p.img)}" alt="">`:`<i>${esc(p.name.slice(0,2).toUpperCase())}</i>`).join('')}</span></button>
+ <button class="w hero" data-v="meal"><span class="ic">${IC.meal}</span><span class="wt">Unesi obrok</span><span class="ws">Danas</span><span class="big num">${Math.round(t.k)} <small style="font-size:15px">kcal</small></span><span class="ws num">P ${Math.round(t.p)} · UH ${Math.round(t.c)} · M ${Math.round(t.f)} g</span></button>
+ <button class="w wide" data-v="cal"><span class="wh"><span class="ic">${IC.cal}</span><span><span class="wt">Kalendar</span><br><span class="ws">Pogledaj unose po danima</span></span></span>
+   <span class="wk">${wk.map(x=>`<div><b class="${x.k===0?'z':x.k>tg*1.05?'o':''}" style="height:${Math.max(4,x.k/mx*44)}px"></b><small>${['N','P','U','S','Č','P','S'][x.d.getDay()]}</small></div>`).join('')}</span></button>
+ <button class="w wide" data-v="fast"><span class="wh"><span class="ic or">${IC.fast}</span><span style="flex:1"><span class="wt">Post</span><br><span class="ws">${f?`Cilj ${f.h} h · kraj u ${hm(f.s+f.h*36e5)}`:'Odaberi period i klikni Kreni sada'}</span></span>${f?`<span class="big num" data-fe style="font-size:24px">${fmt(Date.now()-f.s)}</span>`:''}</span>${f?tl(f):''}</button>
+ <button class="w wide" data-v="goal"><span class="wh"><span class="ic">${IC.goal}</span><span style="flex:1"><span class="wt">Moj cilj</span><br><span class="ws">${S.prof?`${GOALS[S.prof.goal]} · ${tg} kcal na dan`:'Ispuni kratki upitnik i izračunaj kcal'}</span></span></span></button>`;
+ bar();
+}
+function bar(){
+ const t=dayTot(today()).k,tg=S.target,rem=tg-t,o=rem<0,f=S.fast;
+ $('#bar').innerHTML=`<div class="bin"><div class="bt"><span><b class="num">${Math.round(t)}</b> <span class="ws">/ ${tg} kcal</span></span><span class="r num ${o?'o':''}">${o?'Preko '+Math.round(-rem):'Preostaje '+Math.round(rem)} kcal</span></div>
+ <div class="track"><div class="fill ${o?'o':''}" style="width:${Math.min(100,t/tg*100)}%"></div></div>
+ ${f?`<div class="fs"><span>Post</span>${tl(f)}<span class="num" data-fe>${fmt(Date.now()-f.s)}</span></div>`:''}</div>`;
+}
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)({cat:vCat,meal:()=>vMeal(),cal:()=>vCal(),fast:vFast,goal:vGoal})[b.dataset.v]()});
+$('#bar').addEventListener('click',()=>vMeal());
+$('#bar').addEventListener('keydown',e=>{if(e.key==='Enter')vMeal()});
+
+/* ---------- list (prozor) ---------- */
+let onClose=null;
+function open(t,html,after){$('#sh-t').textContent=t;$('#sh-b').innerHTML=html;$('#ov').hidden=false;$('#sh-b').scrollTop=0;document.body.style.overflow='hidden';after&&after()}
+function close(){$('#ov').hidden=true;document.body.style.overflow='';home();onClose&&onClose();onClose=null}
+$('#shx').onclick=close;
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)close()});
+function twice(btn,fn){btn.addEventListener('click',()=>{if(btn.dataset.sure){fn()}else{btn.dataset.sure=1;const o=btn.textContent;btn.textContent='Sigurno? Klikni opet';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=o}},3000)}})}
+
+/* ---------- katalog ---------- */
+function vCat(){
+ open('Katalog artikala',`<div class="g2" style="gap:10px"><label class="btn acc" for="bcC" style="display:flex;align-items:center;justify-content:center;margin:0">Skeniraj barkod</label><button class="btn pri" id="addP">+ Novi artikl</button></div>
+ <input id="bcC" type="file" accept="image/*" capture="environment" hidden>
+ <label for="q">Traži</label><input id="q" type="search" placeholder="Naziv ili proizvođač" autocomplete="off"><div id="pl"></div>`,()=>{
+  $('#addP').onclick=()=>vProd();
+  $('#bcC').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const c=await scanFile(fl);if(!c)return;const l=byCode(c);if(l){toast('Već je u katalogu');vProd(l)}else vProd(null,{code:c})};
+  const draw=()=>{const q=$('#q').value.trim().toLowerCase();const L=S.prod.filter(p=>(p.name+' '+p.maker).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'hr'));
+   $('#pl').innerHTML=L.length?L.map(p=>`<div class="item">${thumb(p)}<div class="tx"><div class="n">${esc(p.name)}</div><div class="m">${esc(p.maker||'—')} · <span class="num">${Math.round(p.kcal)} kcal/100 g</span></div></div><button class="btn sm" data-ed="${esc(p.id)}">Uredi</button><button class="btn sm pri" data-ml="${esc(p.id)}">Unesi</button></div>`).join(''):'<p class="empty">Nema artikala za taj pojam.</p>'};
+  $('#q').oninput=draw;draw();
+  $('#pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed)vProd(P(b.dataset.ed));if(b.dataset.ml)vMeal(b.dataset.ml)};
+ })}
+const FIELDS=[['kcal','Energija (kcal)'],['p','Bjelančevine (g)'],['c','Ugljikohidrati (g)'],['s','od toga šećeri (g)'],['f','Masti (g)'],['sf','od toga zasićene (g)'],['fib','Vlakna (g)'],['salt','Sol (g)']];
+/* --- barkod: čitanje sa slike + Open Food Facts --- */
+let zxP=null;
+function loadZX(){return zxP||(zxP=new Promise((res,rej)=>{if(window.ZXing)return res(window.ZXing);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=()=>window.ZXing?res(window.ZXing):rej(new Error('lib'));s.onerror=()=>{zxP=null;rej(new Error('lib'))};document.head.appendChild(s)}))}
+const imgEl=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+async function readBarcode(file){
+ const url=await shrink(file,1400,.92);
+ if('BarcodeDetector' in window){try{const r=await new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']}).detect(await imgEl(url));if(r[0])return r[0].rawValue}catch(e){}}
+ const Z=await loadZX(),h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);
+ const r=await new Z.BrowserMultiFormatReader(h).decodeFromImageUrl(url);return r.getText();
+}
+async function scanFile(file){try{const c=await readBarcode(file);toast('Barkod: '+c);return c}catch(e){toast(e&&e.message==='lib'?'Čitač barkoda se nije učitao – provjeri internet ili upiši broj':'Barkod nije pročitan – slikaj bliže i oštrije ili upiši broj');return null}}
+async function offLookup(code){
+ const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_hr,brands,nutriments,ingredients_text,ingredients_text_hr,image_front_small_url');
+ const j=await r.json();if(j.status!==1||!j.product)return null;
+ const p=j.product,n=p.nutriments||{},v=k=>{const x=n[k+'_100g'];return x==null||x===''?null:+x};
+ let kcal=v('energy-kcal');if(kcal==null&&v('energy')!=null)kcal=Math.round(v('energy')/4.184);
+ let img='';if(p.image_front_small_url){try{img=await shrink(await (await fetch(p.image_front_small_url)).blob())}catch(e){}}
+ return{name:String(p.product_name_hr||p.product_name||''),maker:String(p.brands||'').split(',')[0].trim(),kcal,p:v('proteins'),c:v('carbohydrates'),s:v('sugars'),f:v('fat'),sf:v('saturated-fat'),fib:v('fiber'),salt:v('salt'),ing:String(p.ingredients_text_hr||p.ingredients_text||''),img};
+}
+const byCode=c=>S.prod.find(p=>p.code&&p.code===c);
+function shrink(file,m=420,q=.72){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=u})}
+function parseLabel(raw){
+ const t=raw.toLowerCase().replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,' ');
+ const g=re=>{const m=t.match(re);return m?parseFloat(m[1]):null};
+ const N='(\\d+(?:\\.\\d+)?)';
+ const o={};
+ let k=g(new RegExp(N+'\\s*kcal'));if(k==null)k=g(new RegExp('kcal\\D{0,6}'+N));
+ if(k==null){const kj=g(new RegExp(N+'\\s*kj'));if(kj!=null)k=Math.round(kj/4.184)}
+ o.kcal=k;
+ o.f=g(new RegExp('(?:\\bmasti?\\b|\\bfat\\b)[^\\d]{0,25}?'+N));
+ o.sf=g(new RegExp('(?:zasi[cć]en\\S*|saturat\\S*)[^\\d]{0,30}?'+N));
+ o.c=g(new RegExp('(?:ugljikohidrat\\S*|carbohydrat\\S*)[^\\d]{0,20}?'+N));
+ o.s=g(new RegExp('(?:[sš]e[cć]er\\S*|sugars?)[^\\d]{0,20}?'+N));
+ o.fib=g(new RegExp('(?:vlakn\\S*|fibre|fiber)[^\\d]{0,20}?'+N));
+ o.p=g(new RegExp('(?:bjelan[cč]evin\\S*|protein\\S*)[^\\d]{0,20}?'+N));
+ o.salt=g(new RegExp('\\b(?:sol|salt)\\b[^\\d]{0,15}?'+N));
+ const i=raw.toLowerCase().search(/sastojci|sastav|ingredients/);
+ o.ing=i>=0?raw.slice(i).replace(/^\S+\s*:?\s*/,'').split(/\n\s*\n|prosječn|nutritivn|hranjiv|nutrition/i)[0].trim().slice(0,600):'';
+ return o;
+}
+function vProd(p,pre,after){
+ const ed=!!p;p=p||{name:'',maker:'',kcal:'',p:'',c:'',s:'',f:'',sf:'',fib:'',salt:'',ing:'',img:'',code:'',...pre};
+ let img=p.img;
+ open(ed?'Uredi artikl':'Novi artikl',`
+ <div class="photo"><span id="ph">${img?`<img class="th" src="${esc(img)}" alt="">`:'<span class="th">bez slike</span>'}</span>
+  <div style="flex:1"><label class="btn pri" for="cam" style="display:inline-flex;align-items:center;margin:0">Slikaj proizvod</label>
+  <input id="cam" type="file" accept="image/*" capture="environment" hidden><p class="hint" style="margin-top:6px">Otvara kameru na mobitelu.</p></div></div>
+ <label for="pn">Naziv proizvoda *</label><input id="pn" value="${esc(p.name)}" placeholder="npr. Zobeni keksi">
+ <label for="pm">Proizvođač</label><input id="pm" value="${esc(p.maker)}" placeholder="npr. Kraš">
+ <div class="card"><b>Barkod</b>
+  <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="pc" inputmode="numeric" value="${esc(p.code)}" placeholder="npr. 3850102123456" style="flex:1"><label class="btn" for="bcP" style="display:inline-flex;align-items:center;margin:0;flex:none">Slikaj</label></div>
+  <input id="bcP" type="file" accept="image/*" capture="environment" hidden>
+  <button class="btn acc full" id="off" style="margin-top:8px">Traži u bazi proizvoda</button>
+  <p class="hint" id="bst">Slikaj barkod izbliza. Podatke traži u besplatnoj bazi <a href="https://world.openfoodfacts.org" style="color:var(--g)">Open Food Facts</a>.</p></div>
+ <div class="card"><b>Skeniraj sastav s etikete</b>
+  <p class="hint">Na iPhoneu slikaj tablicu nutritivnih vrijednosti, u Fotografijama drži prst na tekstu, odaberi sve i Kopiraj. Zalijepi ovdje i klikni Prepoznaj.</p>
+  <textarea id="lbl" placeholder="Energija 1550 kJ / 370 kcal&#10;Masti 12 g, od kojih zasićene 3,2 g&#10;Ugljikohidrati 60 g, od kojih šećeri 18 g&#10;Bjelančevine 7 g&#10;Sol 0,4 g"></textarea>
+  <button class="btn acc full" id="parse" style="margin-top:8px">Prepoznaj vrijednosti</button></div>
+ <div class="sec">Na 100 g proizvoda</div>
+ <div class="g2">${FIELDS.map(([k,l])=>`<div><label for="f_${k}">${l}${k==='kcal'?' *':''}</label><input id="f_${k}" inputmode="decimal" value="${p[k]===''?'':esc(nf(p[k]))}"></div>`).join('')}</div>
+ <label for="ing">Sastojci</label><textarea id="ing" placeholder="Popis sastojaka s pakiranja">${esc(p.ing)}</textarea>
+ <button class="btn pri full" id="sv">${ed?'Spremi promjene':'Dodaj u katalog'}</button>
+ ${ed?'<button class="btn dang full" id="del">Obriši artikl</button>':''}`,()=>{
+  $('#cam').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{img=await shrink(fl);$('#ph').innerHTML=`<img class="th" src="${img}" alt="">`}catch(_){toast('Slika se ne može učitati')}};
+  const look=async()=>{const c=$('#pc').value.replace(/\D/g,'');if(c.length<8){toast('Upiši ili slikaj barkod');return}
+   const l=byCode(c);if(l&&l.id!==p.id){$('#bst').textContent='Ovaj barkod već imaš u katalogu: '+l.name;return}
+   const st=$('#bst');st.textContent='Tražim…';
+   try{const o=await offLookup(c);if(!st.isConnected)return;
+    if(!o){st.textContent='Proizvod nije u bazi. Upiši podatke ručno – ostat će u tvom katalogu.';return}
+    if(o.name)$('#pn').value=o.name;if(o.maker)$('#pm').value=o.maker;
+    let n=0;FIELDS.forEach(([k])=>{if(o[k]!=null){$('#f_'+k).value=nf(o[k]);n++}});
+    if(o.ing&&!$('#ing').value)$('#ing').value=o.ing;
+    if(o.img&&!img){img=o.img;$('#ph').innerHTML=`<img class="th" src="${img}" alt="">`}
+    st.textContent=n?`Pronađeno: ${o.name||'proizvod'} – ${n} vrijednosti. Provjeri ih s etiketom pa spremi.`:'Proizvod je pronađen, ali bez nutritivnih vrijednosti. Upiši ih ili zalijepi s etikete.';
+   }catch(e){if(st.isConnected)st.textContent='Baza nije dostupna. Radi u verziji dodanoj na početni zaslon (s vlastitog linka) uz internet – ovdje upiši ručno.'}};
+  $('#off').onclick=look;
+  $('#bcP').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const c=await scanFile(fl);if(c){$('#pc').value=c;look()}};
+  if(pre&&pre.code)look();
+  $('#parse').onclick=()=>{const o=parseLabel($('#lbl').value);let n=0;FIELDS.forEach(([k])=>{if(o[k]!=null){$('#f_'+k).value=nf(o[k]);n++}});if(o.ing&&!$('#ing').value)$('#ing').value=o.ing;toast(n?`Prepoznato ${n} vrijednosti – provjeri ih`:'Ništa nije prepoznato, upiši ručno')};
+  $('#sv').onclick=()=>{const name=$('#pn').value.trim(),kc=$('#f_kcal').value.trim();if(!name||!kc){toast('Upiši naziv i kcal');return}
+   const o={...p,name,maker:$('#pm').value.trim(),code:$('#pc').value.trim(),ing:$('#ing').value.trim(),img};FIELDS.forEach(([k])=>o[k]=num($('#f_'+k).value));
+   o.code=o.code.replace(/\D/g,'');
+   if(ed){S.prod[S.prod.findIndex(x=>x.id===p.id)]=o}else{o.id=Math.random().toString(36).slice(2,10);S.prod.push(o)}
+   save();toast(ed?'Spremljeno':'Dodano u katalog');after?after(o.id):vCat()};
+  if(ed)twice($('#del'),()=>{S.prod=S.prod.filter(x=>x.id!==p.id);save();toast('Obrisano');vCat()});
+ })}
+
+/* ---------- unos obroka ---------- */
+function vMeal(pid){
+ let sel=pid||null,meal=MEALS[(h=>h<10?0:h<15?1:h<21?2:3)(new Date().getHours())];
+ open('Unesi obrok',`
+ <label for="mq">Što si jeo/la?</label><div class="row" style="flex-wrap:nowrap"><input id="mq" type="search" placeholder="Traži u katalogu" autocomplete="off" style="flex:1"><label class="btn acc" for="bcM" style="display:inline-flex;align-items:center;margin:0;flex:none">Barkod</label></div>
+ <input id="bcM" type="file" accept="image/*" capture="environment" hidden><div class="pick" id="mp"></div>
+ <label for="mg">Koliko grama?</label><input id="mg" inputmode="decimal" placeholder="npr. 150">
+ <div class="g4" style="margin-top:8px">${[50,100,150,200].map(x=>`<button class="chip" data-g="${x}">${x} g</button>`).join('')}</div>
+ <label>Obrok</label><div class="chips" id="mm">${MEALS.map(m=>`<button class="chip${m===meal?' on':''}" data-m="${m}">${m}</button>`).join('')}</div>
+ <label for="md">Datum</label><input id="md" type="date" value="${today()}">
+ <div class="card" id="prev"></div>
+ <button class="btn pri full" id="ms">Spremi obrok</button>
+ <div class="sec">Danas</div><div id="tdl"></div>`,()=>{
+  const drawPick=()=>{const q=$('#mq').value.trim().toLowerCase();const L=S.prod.filter(p=>(p.name+' '+p.maker).toLowerCase().includes(q)).sort((a,b)=>(b.id===sel)-(a.id===sel)||a.name.localeCompare(b.name,'hr')).slice(0,40);
+   $('#mp').innerHTML=L.length?L.map(p=>`<button data-p="${esc(p.id)}" class="${p.id===sel?'on':''}">${thumb(p)}<span style="flex:1"><b>${esc(p.name)}</b><br><small class="ws">${esc(p.maker||'')} · ${Math.round(p.kcal)} kcal/100 g</small></span></button>`).join(''):'<p class="empty">Nema u katalogu – dodaj ga preko Kataloga.</p>'};
+  const calc=()=>{const p=P(sel),g=num($('#mg').value);if(!p){$('#prev').innerHTML='<p class="hint" style="margin:0">Odaberi artikl i upiši grame.</p>';return null}
+   const x=g/100,r={k:p.kcal*x,p:p.p*x,c:p.c*x,f:p.f*x};
+   $('#prev').innerHTML=`<div class="n" style="font-weight:900;margin-bottom:8px">${esc(p.name)} · ${nf(g)} g</div><div class="macro"><div><b class="num">${Math.round(r.k)}</b><span>kcal</span></div><div><b class="num">${nf(r.p)}</b><span>bjelanč. g</span></div><div><b class="num">${nf(r.c)}</b><span>UH g</span></div><div><b class="num">${nf(r.f)}</b><span>masti g</span></div></div>`;return g>0?r:null};
+  const drawToday=()=>{const L=S.log.filter(e=>e.d===today());$('#tdl').innerHTML=L.length?L.map(e=>`<div class="item">${thumb(P(e.pid)||{name:e.name})}<div class="tx"><div class="n">${esc(e.name)}</div><div class="m">${esc(e.t)} · ${nf(e.g)} g</div></div><b class="num">${Math.round(e.k)} kcal</b><button class="x" style="font-size:20px" data-x="${esc(e.id)}" aria-label="Obriši">×</button></div>`).join(''):'<p class="empty">Još ništa danas.</p>'};
+  $('#mq').oninput=drawPick;
+  $('#bcM').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const c=await scanFile(fl);if(!c)return;const l=byCode(c);
+   if(l){sel=l.id;$('#mq').value='';drawPick();calc();$('#mg').focus()}else{toast('Novi proizvod – dodaj ga u katalog');vProd(null,{code:c},id=>vMeal(id))}};
+  $('#mp').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;sel=b.dataset.p;drawPick();calc();$('#mg').focus()};
+  $('#mg').oninput=calc;
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{$('#mg').value=b.dataset.g;calc()});
+  $('#mm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;meal=b.dataset.m;$('#mm').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))};
+  $('#ms').onclick=()=>{const r=calc();if(!r){toast('Odaberi artikl i upiši grame');return}const p=P(sel);
+   S.log.push({id:Math.random().toString(36).slice(2,10),d:$('#md').value||today(),t:meal,pid:p.id,name:p.name,g:num($('#mg').value),...r});save();bar();drawToday();$('#mg').value='';calc();toast(`Uneseno ${Math.round(r.k)} kcal`)};
+  $('#tdl').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;S.log=S.log.filter(x=>x.id!==b.dataset.x);save();bar();drawToday()};
+  drawPick();calc();drawToday();
+ })}
+
+/* ---------- kalendar ---------- */
+let cy,cm,cs;
+function vCal(){const n=new Date();cy=n.getFullYear();cm=n.getMonth();cs=today();open('Kalendar','<div id="cw"></div>',drawCal)}
+function drawCal(){
+ const first=new Date(cy,cm,1),off=(first.getDay()+6)%7,days=new Date(cy,cm+1,0).getDate(),tg=S.target;
+ const mName=first.toLocaleDateString('hr-HR',{month:'long',year:'numeric'});
+ let cells='';for(let i=0;i<off;i++)cells+='<span class="cd e"></span>';
+ for(let d=1;d<=days;d++){const key=cy+'-'+pad(cm+1)+'-'+pad(d),k=dayTot(key).k;const cl=k===0?'':k>tg*1.05?'ov':'ok';
+  cells+=`<button class="cd ${cl}${key===today()?' td':''}${key===cs?' sel':''}" data-d="${key}"><b>${d}</b><small class="num">${k?Math.round(k):''}</small></button>`}
+ const L=S.log.filter(e=>e.d===cs),t=dayTot(cs),sd=new Date(cs+'T12:00');
+ $('#cw').innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn" id="pv" aria-label="Prethodni mjesec">‹</button><b style="font-size:18px;text-transform:capitalize">${mName}</b><button class="btn" id="nx" aria-label="Sljedeći mjesec">›</button></div>
+ <div class="cal">${['Po','Ut','Sr','Če','Pe','Su','Ne'].map(x=>`<span class="h">${x}</span>`).join('')}${cells}</div>
+ <div class="leg"><span><i style="background:var(--gs)"></i>unutar cilja</span><span><i style="background:var(--as)"></i>preko cilja</span></div>
+ <div class="sec" style="text-transform:capitalize">${sd.toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'long'})}</div>
+ <div class="card"><div class="macro"><div><b class="num">${Math.round(t.k)}</b><span>kcal</span></div><div><b class="num">${Math.round(t.p)}</b><span>bjelanč. g</span></div><div><b class="num">${Math.round(t.c)}</b><span>UH g</span></div><div><b class="num">${Math.round(t.f)}</b><span>masti g</span></div></div></div>
+ ${L.length?MEALS.map(m=>{const M=L.filter(e=>e.t===m);return M.length?`<div class="sec" style="font-size:15px">${m}</div>`+M.map(e=>`<div class="item">${thumb(P(e.pid)||{name:e.name})}<div class="tx"><div class="n">${esc(e.name)}</div><div class="m">${nf(e.g)} g</div></div><b class="num">${Math.round(e.k)} kcal</b><button class="x" style="font-size:20px" data-x="${esc(e.id)}" aria-label="Obriši">×</button></div>`).join(''):''}).join(''):'<p class="empty">Nema unosa za ovaj dan.</p>'}`;
+ $('#pv').onclick=()=>{cm--;if(cm<0){cm=11;cy--}drawCal()};
+ $('#nx').onclick=()=>{cm++;if(cm>11){cm=0;cy++}drawCal()};
+ $('#cw').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{cs=b.dataset.d;drawCal()});
+ $('#cw').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.log=S.log.filter(x=>x.id!==b.dataset.x);save();bar();drawCal()});
+}
+
+/* ---------- post ---------- */
+let fh=16;
+function vFast(){
+ const f=S.fast;
+ if(f){const end=f.s+f.h*36e5,eat=f.s+864e5,nx=new Date(end).getDate()!==new Date(f.s).getDate();
+  open('Post',`<div class="ctr">Postiš već</div><div class="clock" data-fe>${fmt(Date.now()-f.s)}</div>
+  <div class="ctr" data-fr></div>
+  <div class="card">${tl(f)}<div class="leg"><span><i style="background:var(--a)"></i>proteklo</span><span><i style="background:var(--as)"></i>period posta ${f.h} h</span><span><i style="background:var(--gs)"></i>prozor za jelo</span></div>
+  <div class="g2" style="margin-top:10px"><div><span class="ws">Početak</span><br><b class="num">${hm(f.s)}</b></div><div><span class="ws">Kraj posta</span><br><b class="num">${hm(end)}${nx?' (sutra)':''}</b></div></div></div>
+  <button class="btn acc full" id="stop">Zaustavi post</button>
+  <button class="btn full" id="cancel">Odustani bez spremanja</button>${hist()}`,()=>{
+   tick();
+   $('#stop').onclick=()=>{S.fastHist.unshift({s:f.s,e:Date.now(),h:f.h});S.fastHist=S.fastHist.slice(0,20);S.fast=null;save();toast('Post završen: '+fmt(Date.now()-f.s));vFast()};
+   twice($('#cancel'),()=>{S.fast=null;save();vFast()});
+  });return}
+ open('Post',`<label>Koliko dugo želiš postiti?</label><div class="chips" id="fc">${[12,14,16,18,20,24].map(h=>`<button class="chip${h===fh?' on':''}" data-h="${h}">${h}:${24-h}</button>`).join('')}</div>
+ <p class="hint">Prvi broj su sati posta, drugi sati za jelo.</p>
+ <div class="card" id="fpv"></div>
+ <label for="fst">Počeo/la sam ranije (nije obavezno)</label><input id="fst" type="time">
+ <button class="btn acc full" id="go">Kreni sada</button>${hist()}`,()=>{
+  const pv=()=>{const s=startTs();$('#fpv').innerHTML=tl({s:Date.now()+1e9,h:fh}).replace(/data-pp style="width:[^"]*"/,'style="width:0"')+`<div class="leg"><span><i style="background:var(--as)"></i>post ${fh} h</span><span><i style="background:var(--gs)"></i>jelo ${24-fh} h</span></div><p class="hint">Ako kreneš ${s<Date.now()-6e4?'od '+hm(s):'sada'}, post završava u <b class="num">${hm(s+fh*36e5)}</b>.</p>`};
+  $('#fc').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;fh=+b.dataset.h;$('#fc').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));pv()};
+  $('#fst').oninput=pv;
+  $('#go').onclick=()=>{S.fast={s:startTs(),h:fh};save();toast('Post je krenuo');vFast()};
+  pv();
+ })}
+function startTs(){const v=$('#fst')?.value;if(!v)return Date.now();const [h,m]=v.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d>Date.now())d.setDate(d.getDate()-1);return d.getTime()}
+function hist(){return S.fastHist.length?`<div class="sec">Prethodni postovi</div>`+S.fastHist.slice(0,7).map(x=>{const ok=x.e-x.s>=x.h*36e5;return `<div class="item"><div class="tx"><div class="n">${new Date(x.s).toLocaleDateString('hr-HR',{day:'numeric',month:'short'})} · ${hm(x.s)}–${hm(x.e)}</div><div class="m">cilj ${x.h} h</div></div><b class="num" style="color:${ok?'var(--g)':'var(--a)'}">${fmt(x.e-x.s).replace(/:\d\d$/,'')} h</b></div>`}).join(''):''}
+let done=false;
+function tick(){const f=S.fast;if(!f)return;const el=Date.now()-f.s,P=f.h*36e5;
+ document.querySelectorAll('[data-fe]').forEach(e=>e.textContent=fmt(el));
+ document.querySelectorAll('[data-pp]').forEach(e=>e.style.width=Math.min(100,el/864e5*100)+'%');
+ document.querySelectorAll('[data-fr]').forEach(e=>e.textContent=el<P?`Još ${fmt(P-el)} do cilja (${Math.floor(el/P*100)} %)`:`Cilj od ${f.h} h je postignut!`);
+ if(el>=P&&!done){done=true;toast(`Bravo! Post od ${f.h} h je završen`)}if(el<P)done=false}
+setInterval(tick,1000);
+
+/* ---------- cilj i upitnik ---------- */
+function calcProf(q){const bmr=10*q.w+6.25*q.h-5*q.a+(q.sex==='m'?5:-161),tdee=bmr*q.act;
+ const fac={lose:.8,recomp:.9,keep:1,gain:1.1}[q.goal],kc=Math.round(tdee*fac/10)*10;
+ const pr=Math.round(q.w*{lose:2,recomp:2.2,keep:1.6,gain:1.8}[q.goal]),fa=Math.round(q.w*.8),ch=Math.max(0,Math.round((kc-pr*4-fa*9)/4));
+ return{bmr:Math.round(bmr),tdee:Math.round(tdee),kc,pr,fa,ch}}
+const TIPS={
+ lose:['Deficit oko 20 % ispod potrošnje – ciljaj gubitak 0,5–1 % tjelesne mase tjedno.','Visok unos bjelančevina (1,8–2,2 g po kg) čuva mišiće i duže drži sitost.','Trening snage 2–4 puta tjedno da tijelo gubi mast, a ne mišiće; 7–10 tisuća koraka dnevno.','Puno povrća i vlakana, manje tekućih kalorija (sokovi, alkohol).','Gledaj tjedni prosjek vage, ne pojedini dan. Ne idi dugo ispod bazalnog metabolizma.'],
+ recomp:['Jedi na održavanju ili u blagom deficitu (5–10 %).','Bjelančevine visoko: 2,0–2,4 g po kg tjelesne mase, raspoređeno u 3–5 obroka.','Progresivni trening snage 3–5 puta tjedno – svaki tjedan malo više težine ili ponavljanja.','San 7–9 sati; bez njega rekompozicija skoro ne ide.','Prati opseg struka, fotografije i snagu – vaga se može jedva pomaknuti. Napredak traje mjesecima.'],
+ gain:['Blagi suficit 5–15 % iznad potrošnje – oko 0,25–0,5 % tjelesne mase tjedno.','Bjelančevine 1,6–2,2 g po kg, ugljikohidrati oko treninga za energiju.','Progresivni trening: otprilike 10–20 serija po mišićnoj skupini tjedno.','Ako ti se struk brzo širi, smanji suficit za 100–200 kcal.','Odmor i san su dio rasta – bar jedan do dva dana bez teškog treninga.'],
+ keep:['Jedi oko svoje dnevne potrošnje i prati tjedni prosjek težine.','Bjelančevine oko 1,6 g po kg i redovito kretanje.']};
+function vGoal(){
+ const q=S.prof||{sex:'f',a:30,h:170,w:70,act:1.375,goal:'lose',man:''};
+ open('Moj cilj',`<p class="hint" style="margin-top:0">Kratki upitnik – iz njega računam koliko kcal ti treba.</p>
+ <label>Spol</label><div class="chips" id="gs">${[['f','Žensko'],['m','Muško']].map(([k,l])=>`<button class="chip${q.sex===k?' on':''}" data-k="${k}">${l}</button>`).join('')}</div>
+ <div class="g2"><div><label for="ga">Godine</label><input id="ga" inputmode="numeric" value="${q.a}"></div><div><label for="gh">Visina (cm)</label><input id="gh" inputmode="numeric" value="${q.h}"></div></div>
+ <label for="gw">Težina (kg)</label><input id="gw" inputmode="decimal" value="${nf(q.w)}">
+ <label for="gact">Razina pokretljivosti</label><select id="gact">${ACT.map(([v,l])=>`<option value="${v}"${v==q.act?' selected':''}>${l}</option>`).join('')}</select>
+ <label>Cilj praćenja prehrane</label><div class="chips" id="gg">${Object.entries(GOALS).map(([k,l])=>`<button class="chip${q.goal===k?' on':''}" data-k="${k}">${l}</button>`).join('')}</div>
+ <div class="card" id="gres"></div>
+ <label for="gman">Ili sam postavi kcal na dan (nije obavezno)</label><input id="gman" inputmode="numeric" placeholder="npr. 1900" value="${esc(q.man||'')}">
+ <button class="btn pri full" id="gsv">Spremi cilj</button>
+ <div id="gtip"></div>
+ <p class="hint">Izračun je procjena (formula Mifflin-St Jeor), nije liječnički savjet. Kod bolesti, trudnoće ili poremećaja prehrane posavjetuj se s liječnikom.</p>
+ <details><summary>Sigurnosna kopija podataka</summary><p class="hint">Podaci se čuvaju samo na ovom uređaju. Kopiraj ih povremeno i spremi u Bilješke.</p>
+ <button class="btn" id="bk">Kopiraj podatke</button><textarea id="bkt" placeholder="Zalijepi kopiju za vraćanje" style="margin-top:8px"></textarea><button class="btn" id="rs" style="margin-top:8px">Vrati iz kopije</button></details>`,()=>{
+  let sex=q.sex,goal=q.goal;
+  const read=()=>({sex,goal,a:num($('#ga').value),h:num($('#gh').value),w:num($('#gw').value),act:num($('#gact').value),man:$('#gman').value.trim()});
+  const draw=()=>{const x=read();if(!(x.a>0&&x.h>0&&x.w>0)){$('#gres').innerHTML='<p class="hint" style="margin:0">Ispuni godine, visinu i težinu.</p>';return}const r=calcProf(x);
+   $('#gres').innerHTML=`<div class="res"><div><b class="num">${r.bmr}</b><span>bazalni metab.</span></div><div><b class="num">${r.tdee}</b><span>dnevna potrošnja</span></div><div><b class="num" style="color:var(--g)">${r.kc}</b><span>tvoj cilj kcal</span></div></div><p class="hint" style="text-align:center">Okvirno: bjelančevine ${r.pr} g · masti ${r.fa} g · ugljikohidrati ${r.ch} g</p>`;
+   $('#gtip').innerHTML=goal!=='keep'?`<div class="sec">Smjer za: ${GOALS[goal]}</div><ul class="tips">${TIPS[goal].map(t=>`<li>${t}</li>`).join('')}</ul>`:''};
+  $('#gs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;sex=b.dataset.k;$('#gs').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));draw()};
+  $('#gg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;goal=b.dataset.k;$('#gg').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));draw()};
+  ['ga','gh','gw','gact'].forEach(i=>$('#'+i).addEventListener('input',draw));
+  $('#gsv').onclick=()=>{const x=read();if(!(x.a>0&&x.h>0&&x.w>0)){toast('Ispuni godine, visinu i težinu');return}const m=num(x.man);S.prof=x;S.target=m>=800?Math.round(m):calcProf(x).kc;save();bar();toast(`Cilj: ${S.target} kcal na dan`)};
+  $('#bk').onclick=async()=>{const s=JSON.stringify(S);try{await navigator.clipboard.writeText(s);toast('Kopirano')}catch(e){$('#bkt').value=s;$('#bkt').select();toast('Označeno – kopiraj ručno')}};
+  $('#rs').onclick=()=>{try{const o=JSON.parse($('#bkt').value);if(!o.prod||!o.log)throw 0;S=o;save();toast('Podaci vraćeni');close()}catch(e){toast('Kopija nije ispravna')}};
+  draw();
+ })}
+
+$('#date').textContent=new Date().toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'long'});
+home();
+setInterval(()=>{const d=new Date();if(d.getSeconds()===0&&d.getMinutes()===0&&d.getHours()===0&&$('#ov').hidden)home()},1000);
+}
+</script>
+</body>
+</html>
