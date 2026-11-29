@@ -1,5 +1,5 @@
 /* Prati lako – service worker: aplikacija i OCR rade bez interneta */
-const V = 'pratilako-v2';
+const V = 'pratilako-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
